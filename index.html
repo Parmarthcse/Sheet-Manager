@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sheet Manager</title>
+  <style>
+    :root{
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --glass-shadow: 0 6px 20px rgba(15,23,42,0.06);
+      --radius: 12px;
+      --mono: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--mono);
+      background:linear-gradient(180deg, var(--bg), #ffffff);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:36px;
+    }
+
+    /* container */
+    .wrap{max-width:980px;margin:0 auto}
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--glass-shadow);
+      border:1px solid rgba(15,23,42,0.04);
+    }
+
+    /* header */
+    header{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+    .logo{
+      width:54px;height:54px;border-radius:10px;background:linear-gradient(180deg,#eef2ff,#ffffff);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:18px;border:1px solid rgba(37,99,235,0.06)
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    /* form layout */
+    form{display:grid;grid-template-columns:1fr 360px;gap:12px;align-items:end;margin-top:14px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input[type="text"]{
+      width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);
+      background:linear-gradient(180deg,#fff,#fbfdff);
+      font-size:14px;color:inherit;outline:none;transition:box-shadow .12s, transform .08s;
+      box-shadow:0 3px 10px rgba(2,6,23,0.04);
+    }
+    input[type="text"]:focus{box-shadow:0 8px 20px rgba(37,99,235,0.08);transform:translateY(-2px);border-color:var(--accent-2)}
+
+    /* buttons row */
+    .controls{grid-column:1 / -1;display:flex;gap:10px;margin-top:8px;align-items:center}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer;
+      transition:transform .12s, box-shadow .12s, opacity .12s;
+    }
+    .btn-primary{
+      background:linear-gradient(180deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 22px rgba(37,99,235,0.14);
+    }
+    .btn-primary:active{transform:translateY(1px)}
+    .btn-ghost{
+      background:transparent;border:1px solid rgba(15,23,42,0.06);color:var(--muted);
+    }
+    .btn-danger{
+      background:transparent;border:1px solid rgba(239,68,68,0.08);color:var(--danger);
+    }
+
+    .controls .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+    /* list */
+    .list{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+    .item{
+      display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:10px;
+      border:1px solid rgba(15,23,42,0.04);background:linear-gradient(180deg,#fff,#fbfdff);
+    }
+    .left{display:flex;gap:12px;align-items:center;max-width:68%}
+    .avatar{width:46px;height:46px;border-radius:10px;background:linear-gradient(180deg,#f0f8ff,#eef6ff);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:15px;border:1px solid rgba(37,99,235,0.06)}
+    .meta{overflow:hidden}
+    .title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .url{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .small{font-size:12px;color:var(--muted)}
+
+    .actions{display:flex;gap:8px;align-items:center}
+    .micro{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.04);
+      background:#fff;color:var(--muted);cursor:pointer;font-weight:700;font-size:13px;
+      transition:box-shadow .12s, transform .1s;
+    }
+    .micro:hover{box-shadow:0 8px 20px rgba(2,6,23,0.06);transform:translateY(-3px)}
+    .micro.open{color:var(--accent)}
+    .micro.copy{color:var(--accent-2)}
+    .micro.del{color:var(--danger);border-color:rgba(239,68,68,0.06)}
+
+    .footer{margin-top:14px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media(max-width:820px){
+      form{grid-template-columns:1fr;gap:10px}
+      .left{max-width:100%}
+      .controls{flex-wrap:wrap}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="app-title">
+      <header>
+        <div class="logo" aria-hidden="true">SM</div>
+        <div>
+          <h1 id="app-title">Sheet Manager</h1>
+          <p class="lead">Clean, professional UI — add & manage your Google Sheet links. Stored locally in browser.</p>
+        </div>
+      </header>
+
+      <form id="sheetForm" autocomplete="off">
+        <div>
+          <label for="title">Title</label>
+          <input type="text" id="title" placeholder="e.g. CSIR..CA" />
+        </div>
+
+        <div>
+          <label for="url">Sheet URL</label>
+          <input type="text" id="url" placeholder="https://docs.google.com/..." />
+        </div>
+
+        <div class="controls">
+          <button id="addBtn" class="btn btn-primary" type="submit">Add Sheet</button>
+          <button id="resetBtn" type="button" class="btn btn-ghost">Reset</button>
+          <button id="clearBtn" type="button" class="btn btn-danger">Clear All</button>
+
+          <div class="right">
+            <button id="exportBtn" type="button" class="btn btn-ghost">Export JSON</button>
+            <button id="importBtn" type="button" class="btn btn-ghost">Import JSON</button>
+            <input id="importFile" type="file" accept=".json" style="display:none" />
+          </div>
+        </div>
+      </form>
+
+      <div class="list" id="list" aria-live="polite"></div>
+
+      <div class="footer">
+        <div class="small">Tip: To preview a Google Sheet, make it public & then click Open.</div>
+        <div class="small">Works offline in same browser/profile.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const LS_KEY = 'sheet_manager_sheets_v1';
+      const form = document.getElementById('sheetForm');
+      const titleInput = document.getElementById('title');
+      const urlInput = document.getElementById('url');
+      const listEl = document.getElementById('list');
+      const addBtn = document.getElementById('addBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const importBtn = document.getElementById('importBtn');
+      const importFile = document.getElementById('importFile');
+
+      let sheets = [];
+      let editingId = null;
+
+      function load(){ try { const raw = localStorage.getItem(LS_KEY); sheets = raw ? JSON.parse(raw) : []; } catch(e){ sheets = []; } }
+      function save(){ localStorage.setItem(LS_KEY, JSON.stringify(sheets)); }
+
+      function validUrl(v){
+        try { const u = new URL(v); return u.protocol === 'http:' || u.protocol === 'https:'; } catch(e){ return false; }
+      }
+
+      function render(){
+        listEl.innerHTML = '';
+        if (!sheets.length){
+          listEl.innerHTML = '<div class="small" style="padding:12px;border:1px dashed rgba(15,23,42,0.04);border-radius:10px">No sheets saved yet. Add one above.</div>';
+          return;
+        }
+
+        sheets.forEach(item => {
+          const li = document.createElement('div');
+          li.className = 'item';
+          li.innerHTML = `
+            <div class="left">
+              <div class="avatar">${escapeHtml((item.title||'S').slice(0,2).toUpperCase())}</div>
+              <div class="meta">
+                <div class="title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+                <div class="url" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="micro open" data-action="open" title="Open in new tab">Open</button>
+              <button class="micro copy" data-action="copy" title="Copy URL">Copy</button>
+              <button class="micro" data-action="edit" title="Edit">Edit</button>
+              <button class="micro del" data-action="del" title="Delete">Delete</button>
+            </div>
+          `;
+
+          li.querySelector('[data-action="open"]').addEventListener('click', ()=> openSheet(item.url));
+          li.querySelector('[data-action="copy"]').addEventListener('click', ()=> copyToClipboard(item.url));
+          li.querySelector('[data-action="edit"]').addEventListener('click', ()=> startEdit(item.id));
+          li.querySelector('[data-action="del"]').addEventListener('click', ()=> deleteItem(item.id));
+
+          listEl.appendChild(li);
+        });
+      }
+
+      function escapeHtml(s){ if (!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+
+      function openSheet(url){ window.open(url, '_blank', 'noopener,noreferrer'); showToast('Opened'); }
+      function copyToClipboard(text){
+        if (!navigator.clipboard){ alert('Clipboard not supported'); return; }
+        navigator.clipboard.writeText(text).then(()=> showToast('Copied to clipboard'));
+      }
+
+      function startEdit(id){
+        const it = sheets.find(s=>s.id===id); if (!it) return;
+        editingId = id; titleInput.value = it.title; urlInput.value = it.url; addBtn.textContent = 'Update Sheet'; addBtn.focus();
+      }
+
+      function deleteItem(id){
+        if (!confirm('Delete this sheet?')) return;
+        sheets = sheets.filter(s=>s.id!==id); save(); render(); if (editingId===id) resetForm(); showToast('Deleted');
+      }
+
+      function resetForm(){ editingId = null; titleInput.value=''; urlInput.value=''; addBtn.textContent='Add Sheet'; }
+      function handleSubmit(e){
+        e.preventDefault();
+        const title = titleInput.value.trim(); const url = urlInput.value.trim();
+        if (!title || !url) return alert('Please enter both title and URL.');
+        if (!validUrl(url)) return alert('Please enter a valid http(s) URL.');
+        const exists = sheets.find(s => s.url === url && s.id !== editingId);
+        if (exists) return alert('This sheet link already exists.');
+
+        if (editingId){
+          sheets = sheets.map(s => s.id===editingId ? {...s, title, url, updatedAt:new Date().toISOString()} : s);
+          editingId = null; addBtn.textContent='Add Sheet';
+        } else {
+          sheets.unshift({ id:String(Date.now()), title, url, createdAt:new Date().toISOString() });
+        }
+        save(); render(); resetForm(); showToast('Saved');
+      }
+
+      function clearAll(){
+        if (!sheets.length) return alert('Nothing to clear.');
+        if (!confirm('Clear all saved sheet links?')) return;
+        sheets = []; save(); render(); resetForm(); showToast('All cleared');
+      }
+
+      function exportJson(){
+        const dataStr = JSON.stringify(sheets, null, 2);
+        const blob = new Blob([dataStr], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href=url; a.download='sheets.json'; document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url); showToast('Exported');
+      }
+
+      function importJsonFile(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            const cleaned = parsed.map(p=>({
+              id: p.id || String(Date.now()+Math.random()),
+              title: String(p.title || 'Untitled'),
+              url: String(p.url || ''),
+              createdAt: p.createdAt || new Date().toISOString()
+            })).filter(x=>validUrl(x.url));
+            const existingUrls = new Set(sheets.map(s=>s.url));
+            const toAdd = cleaned.filter(c=>!existingUrls.has(c.url));
+            sheets = [...toAdd, ...sheets];
+            save(); render();
+            alert('Imported ' + toAdd.length + ' new links (invalid/duplicates skipped).');
+          } catch (err){
+            alert('Failed to import: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // toast
+      function showToast(msg, time=1400){
+        let t = document.getElementById('__sm_toast'); if (t) t.remove();
+        t = document.createElement('div'); t.id='__sm_toast';
+        t.style.position='fixed'; t.style.right='20px'; t.style.bottom='28px';
+        t.style.background='#0f172a'; t.style.color='#fff'; t.style.padding='9px 12px';
+        t.style.borderRadius='8px'; t.style.boxShadow='0 8px 24px rgba(2,6,23,0.2)'; t.style.fontWeight='700'; t.style.zIndex=9999;
+        t.textContent = msg; document.body.appendChild(t);
+        setTimeout(()=> t.remove(), time);
+      }
+
+      // events
+      form.addEventListener('submit', handleSubmit);
+      resetBtn.addEventListener('click', resetForm);
+      clearBtn.addEventListener('click', clearAll);
+      exportBtn.addEventListener('click', exportJson);
+      importBtn.addEventListener('click', ()=> importFile.click());
+      importFile.addEventListener('change', (ev)=> { const f = ev.target.files[0]; if (f) importJsonFile(f); importFile.value=''; });
+
+      // init
+      load(); render();
+
+      // expose debug
+      window.SheetManager = { load, save, getAll: ()=>sheets };
+    })();
+  </script>
+</body>
+</html>
